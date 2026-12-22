@@ -1,0 +1,16 @@
+# Go build/test artifacts
+/smn
+/smn.exe
+/bin/
+*.test
+*.out
+coverage.*
+
+# Local mi-lsp workspace state
+.mi-lsp/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
