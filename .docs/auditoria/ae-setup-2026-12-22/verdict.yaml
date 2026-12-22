@@ -1,0 +1,120 @@
+schema: ae-setup-verdict/v1
+date: 2026-12-22
+repository: fgpaz/smn-API
+kernel:
+  id: ae-kernel
+  home: ~/.ae/kernel
+  sha: 1c71e91b3a2770833e2c3300223dc91b325b2383
+  freshness:
+    command: node ~/.ae/kernel/scripts/sync-install.mjs --check
+    state: fresh
+    kernel_local_sha: 1c71e91b3a2770833e2c3300223dc91b325b2383
+    kernel_remote_sha: 1c71e91b3a2770833e2c3300223dc91b325b2383
+    dias_desde_fetch: 0
+preflight:
+  command: node ~/.ae/kernel/scripts/target-repository-preflight.mjs --source ~/.ae/kernel --target <repo> --operation setup --writer-state none --json
+  before:
+    status: PASS
+    ae_layer: none
+    blockers: [missing_policy]
+  after:
+    status: PASS
+    ae_layer: kernel_v2
+    repo_kind: product
+    repo_policy_path: .docs/ae/repo-policy.yaml
+    policy_versions:
+      claude: ["1c71e91b"]
+      agents: ["1c71e91b"]
+    blockers: []
+    blocking_reasons: []
+policy:
+  path: .docs/ae/repo-policy.yaml
+  schema: ae-repo-policy/v1
+  version: 1
+  repo_kind: product
+  workspace_alias: smn-API
+  wiki_governance: .docs/wiki/00_governance.md
+  authority:
+    schema: ae-authority/v1
+    version: 1
+    person: gabriel-paz
+    allowlist:
+      - CLAUDE.md
+      - AGENTS.md
+      - .docs/ae/repo-policy.yaml
+governance:
+  path: .docs/wiki/00_governance.md
+  language: es
+  traits:
+    exposes_api: "El package Go smnapi y la CLI smn son la superficie pública que consume fgpaz/clima y otros clientes; el contrato está en CT-SMN-01."
+  layer_exceptions: []
+  not_applicable:
+    has_ui: "No hay interfaz gráfica."
+    stores_data: "Cliente sin estado; sin base de datos ni persistencia propia."
+    sold_product: "Herramienta interna, no se vende."
+twins:
+  renderer: ~/.agents/skills/ae-crear-politicas/scripts/render-policy.mjs
+  canon: ~/.ae/kernel/canon/AE-POLICY-PROJECTION.md
+  ok: true
+  lines:
+    CLAUDE.md: 100
+    AGENTS.md: 100
+  kernel_version_stamp: "1c71e91b"
+  faltantes: []
+product_wiki_doctor:
+  command: node ~/.ae/kernel/scripts/repo-product-wiki.mjs --doctor --repo-root <repo> --json
+  status: ok
+  repo_kind: product
+  layers:
+    scope: ok (01_scope.md)
+    outcome: ok (02_outcomes)
+    architecture: ok (03_architecture.md)
+    flow: ok (04_flows)
+    requirement: ok (05_requirements)
+    test_plan: ok (06_tests)
+    technical: ok (07_technical)
+  missing: []
+deprecation_scan:
+  command: node ~/.ae/kernel/scripts/scan-deprecations.mjs --json <repo>
+  status: PASS
+  active: 0
+  findings: []
+wiki_graph_check:
+  command: node <wiki-skill>/scripts/wiki-graph.mjs check --root <repo> --wiki .docs/wiki --json
+  note: "La copia instalada de references/wiki-contract-v1.md tiene CRLF en Windows y wiki-graph.mjs no encuentra las secciones; se ejecutó con una copia local normalizada a LF sin tocar la skill instalada."
+  totals: {error: 0, gap: 0, review: 0}
+  findings: []
+  documents:
+    architecture: 1
+    component: 4
+    contract: 1
+    decision: 3
+    flow: 6
+    governance: 2
+    journey: 6
+    outcome: 3
+    requirement: 10
+    scope: 1
+    technical: 2
+    test: 10
+  build_order: [CMP-SMN-HTTP, CMP-SMN-SESSION, CMP-SMN-ENDPOINTS, CMP-SMN-CLI]
+  design_verdict: decoupled
+  test_cases: {total: 60, with_result: 60}
+  digest: 9b438e082d7a52a5
+mi_lsp_validate_contract:
+  command: mi-lsp nav wiki validate-contract --workspace smn-API --format json
+  ok: true
+  contracts_reviewed: 48
+  links_reviewed: 205
+  targets_missing: 0
+  sections_missing: 0
+  verdict: ADVISORY
+  advisory_warnings:
+    - "mi-lsp 0.16.24 (instalado en el nodo) todavía no conoce kind: component ni links.depends_on/decided_by de WIKI-CONTRACT-v1.7/1.8"
+    - "03_architecture/rf-dp-coupling.md es una página derivada generada por rf-coupling.mjs, sin header WIKI-CONTRACT"
+    - "00_retirements.md sin filas de retiro"
+pre_push_guard:
+  status: skipped
+  reason: "El repo no es consumidor de ae-kernel (.ae.yaml ausente); el instalador no es una instalación inicial genérica."
+conclusion: PASS
+next_step: "Ciclo completo vía ae-work: verificación en uso real, cierre de wiki e integración a origin/main."

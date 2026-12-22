@@ -1,0 +1,97 @@
+last_updated: "2026-12-22"
+schema: "ae-repo-policy/v1"
+version: 1
+required: []
+
+authority:
+  schema: "ae-authority/v1"
+  version: 1
+  model:
+    - Kernel
+    - Team
+    - Repository
+    - Person
+    - Session
+  kernel:
+    id: ae-kernel
+  team:
+    id: local-team
+  repository:
+    id: smn-API
+  person:
+    id: gabriel-paz
+  session:
+    id: smn-api-ae-20261222
+  allowlist:
+    version: "v1"
+    paths:
+      - "CLAUDE.md"
+      - "AGENTS.md"
+      - ".docs/ae/repo-policy.yaml"
+
+sanitize:
+  scope: product
+  retention_days: 7
+
+repo:
+  name: "smn-API"
+  kind: "product"
+  description: "Cliente Go propio de la API móvil del SMN (Argentina): los 23 endpoints extraídos del APK oficial ar.gob.smn v0.1.0."
+  structure_rules:
+    - "El módulo Go vive en la raíz (module github.com/fgpaz/smn-API, package smnapi); la CLI en cmd/smn; los ejemplos en examples/."
+    - "docs/ENDPOINTS.md es el inventario canónico de los 23 endpoints extraídos del APK oficial ar.gob.smn v0.1.0, con evidencia y respuestas reales."
+    - ".docs/wiki/ es la wiki del producto bajo WIKI-CONTRACT-v1; .docs/ae/repo-policy.yaml es la política fuente y CLAUDE.md/AGENTS.md son sus proyecciones generadas con render-policy.mjs (nunca editarlos a mano)."
+    - "Sin dependencias externas: solo la biblioteca estándar de Go (Go 1.22+)."
+    - "No commitear binarios ni artefactos de compilación (ver .gitignore); los correos y tokens no se escriben en el repo."
+
+language:
+  policy_lang: English
+  docs_lang: Spanish
+  ux_orthography_rules:
+    - "Conservar acentos y puntuación del español en documentación, comentarios y textos."
+    - "Identificadores, rutas y comandos quedan exactos."
+
+tracker:
+  provider: None
+  none:
+    mode: local-only
+
+secrets:
+  vault: mkey
+  tool: mi-mcp
+  flow: "Resolver secretos por referencia; nunca imprimir ni commitear valores. La API key del SMN es propia y la entregó directamente el SMN: no vive en el repositorio y se inyecta en tiempo de ejecución con la variable SMN_APP_TOKEN (o smnapi.WithAPIKey)."
+
+wrappers:
+  - name: go-test
+    script: "go test ./..."
+    precondition: "Go 1.22+ instalado; los tests unitarios corren offline con httptest."
+    authority: repository QA
+  - name: go-live-test
+    script: "SMN_LIVE=1 go test ./... -run TestLive -v"
+    precondition: "Salida a internet hacia apimobilecloud.smn.gob.ar; usa la API real del SMN."
+    authority: repository QA
+  - name: go-cli
+    script: "go run ./cmd/smn <comando>"
+    precondition: "Go 1.22+ instalado."
+    authority: repository product surface
+  - name: mi-lsp-wiki
+    script: "mi-lsp nav wiki validate-contract --workspace smn-API"
+    precondition: "Workspace alias smn-API registrado en mi-lsp."
+    authority: repository governance
+
+wiki:
+  wiki_governance: ".docs/wiki/00_governance.md"
+  workspace_alias: "smn-API"
+  paths_file: "README.md"
+  canonical_authority: ".docs/wiki/00_governance.md"
+  subagents_file: "AGENTS.md"
+
+qa:
+  canon_paths:
+    - "client_test.go"
+    - "live_test.go"
+    - ".docs/wiki/06_tests"
+    - "docs/ENDPOINTS.md"
+
+business:
+  enabled: false
